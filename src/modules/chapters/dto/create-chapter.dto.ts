@@ -4,6 +4,8 @@ import {
   IsInt,
   IsString,
   IsUUID,
+  IsOptional,
+  IsUrl,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -26,6 +28,10 @@ export class CreateChapterDto {
 
   @IsString()
   title!: string;
+
+  @IsOptional()
+  @IsUrl()
+  source_link?: string;
 
   @IsString()
   chapter_number!: string;

@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
 
 export class ChapterLanguageDto {
   @ApiProperty({ example: 'en' })
@@ -39,6 +40,11 @@ export class ComicChapterDto {
 
   @ApiProperty({ example: '1' })
   chapter_number!: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/chapter/1' })
+  @IsOptional()
+  @IsString()
+  source_link?: string | null;
 
   @ApiProperty({ example: 45 })
   total_pages!: number;

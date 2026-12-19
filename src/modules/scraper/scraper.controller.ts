@@ -11,6 +11,8 @@ export class ScraperController {
     const data = await this.scraperService.extractMetadata(
       dto.url,
       dto.scraperCode,
+      dto.debugBrowser,
+      dto.keepBrowserOpen,
     );
     return {
       success: true,

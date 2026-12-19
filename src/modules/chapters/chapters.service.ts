@@ -134,6 +134,7 @@ export class ChaptersService {
       },
       title: chapter.title,
       chapter_number: chapter.chapter_number,
+      source_link: chapter.source_link,
       total_pages: chapter.total_pages,
       published_at: chapter.published_at,
       language: {
@@ -305,6 +306,7 @@ export class ChaptersService {
           // =========================
           const updateChapterData: any = {
             title: document.title || null,
+            source_link: document.source_link?.trim() || null,
             censorship_id: document.censorship_id,
             language_code: document.language_code,
           };

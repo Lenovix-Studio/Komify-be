@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsUrl, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsUrl,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class ExtractMetadataDto {
   @IsNotEmpty()
@@ -8,4 +14,12 @@ export class ExtractMetadataDto {
   @IsOptional()
   @IsString()
   scraperCode?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  debugBrowser?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  keepBrowserOpen?: boolean;
 }

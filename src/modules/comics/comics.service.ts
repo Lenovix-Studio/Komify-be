@@ -703,6 +703,7 @@ export class ComicsService {
       id: string;
       chapter_number: string;
       title: string | null;
+      source_link: string | null;
       language_code: string;
       censorship_id: string;
       total_pages: number;
@@ -735,6 +736,7 @@ export class ComicsService {
         id: chapterId,
         chapter_number: chapterNumber,
         title: chapterData.title || null,
+        source_link: chapterData.source_link?.trim() || null,
         language_code: chapterData.language.toLowerCase(),
         censorship_id: censorshipIdMap.get(chapterData.censorship_id)!,
         total_pages: chapterFiles.length,
@@ -841,6 +843,7 @@ export class ComicsService {
                 comic_id: comicId,
                 chapter_number: ch.chapter_number,
                 title: ch.title,
+                source_link: ch.source_link,
                 language_code: ch.language_code,
                 censorship_id: ch.censorship_id,
                 total_pages: ch.total_pages,
@@ -987,6 +990,7 @@ export class ComicsService {
             id: chapterId,
             comic_id: comicId,
             title: dto.title,
+            source_link: dto.source_link?.trim() || null,
             chapter_number: dto.chapter_number,
             language_code: dto.language_code,
             censorship_id: dto.censorship_id,
@@ -1354,6 +1358,7 @@ export class ComicsService {
         id: ch.id,
         title: ch.title ?? `Chapter ${ch.chapter_number}`,
         chapter_number: String(ch.chapter_number),
+        source_link: ch.source_link,
         total_pages: ch.total_pages,
         published_at: ch.published_at
           ? ch.published_at.toISOString()

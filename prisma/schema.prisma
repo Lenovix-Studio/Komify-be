@@ -232,6 +232,7 @@ model chapters {
   comic_id       String           @db.Uuid
   chapter_number String           @db.VarChar(50)
   title          String?
+  source_link    String?          @db.Text
   language_code  String           @db.VarChar(5)
   censorship_id  String           @db.Uuid
   published_at   DateTime?        @db.Timestamptz(6)
