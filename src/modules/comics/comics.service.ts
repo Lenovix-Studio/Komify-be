@@ -348,6 +348,153 @@ export class ComicsService {
     }
   }
 
+  async getMetadataList(type: string, q: string, page: number, limit: number) {
+    const normalizedType = type.toLowerCase();
+    const supportedTypes = [
+      'parodies',
+      'characters',
+      'artists',
+      'groups',
+      'tags',
+      'language',
+    ];
+
+    if (!supportedTypes.includes(normalizedType)) {
+      throw new BadRequestException('Unsupported metadata type');
+    }
+
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1;
+    const safeLimit =
+      Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 24;
+    const offset = (safePage - 1) * safeLimit;
+    const search = `%${q.trim().toLowerCase()}%`;
+
+    const queries: Record<
+      string,
+      { list: string; count: string; language?: boolean }
+    > = {
+      parodies: {
+        list: `SELECT p.id, p.name, p.slug, COUNT(DISTINCT cp.comic_id)::int AS comic_count
+          FROM public.tb_parodies p
+          JOIN public.comic_parodies cp ON cp.parody_id = p.id
+          JOIN public.comics c ON c.id = cp.comic_id AND c.deleted_at IS NULL
+          WHERE p.deleted_at IS NULL AND ($1 = '%%' OR LOWER(p.name) LIKE $1)
+          GROUP BY p.id, p.name, p.slug
+          ORDER BY p.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT p.id)::int AS total
+          FROM public.tb_parodies p
+          JOIN public.comic_parodies cp ON cp.parody_id = p.id
+          JOIN public.comics c ON c.id = cp.comic_id AND c.deleted_at IS NULL
+          WHERE p.deleted_at IS NULL AND ($1 = '%%' OR LOWER(p.name) LIKE $1)`,
+      },
+      characters: {
+        list: `SELECT t.id, t.name, t.slug, COUNT(DISTINCT cc.comic_id)::int AS comic_count
+          FROM public.tb_characters t
+          JOIN public.comic_characters cc ON cc.character_id = t.id
+          JOIN public.comics c ON c.id = cc.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)
+          GROUP BY t.id, t.name, t.slug
+          ORDER BY t.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT t.id)::int AS total
+          FROM public.tb_characters t
+          JOIN public.comic_characters cc ON cc.character_id = t.id
+          JOIN public.comics c ON c.id = cc.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)`,
+      },
+      artists: {
+        list: `SELECT t.id, t.name, t.slug, COUNT(DISTINCT ca.comic_id)::int AS comic_count
+          FROM public.tb_artists t
+          JOIN public.comic_artists ca ON ca.artist_id = t.id
+          JOIN public.comics c ON c.id = ca.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)
+          GROUP BY t.id, t.name, t.slug
+          ORDER BY t.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT t.id)::int AS total
+          FROM public.tb_artists t
+          JOIN public.comic_artists ca ON ca.artist_id = t.id
+          JOIN public.comics c ON c.id = ca.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)`,
+      },
+      groups: {
+        list: `SELECT t.id, t.name, t.slug, COUNT(DISTINCT cg.comic_id)::int AS comic_count
+          FROM public.tb_groups t
+          JOIN public.comic_groups cg ON cg.group_id = t.id
+          JOIN public.comics c ON c.id = cg.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)
+          GROUP BY t.id, t.name, t.slug
+          ORDER BY t.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT t.id)::int AS total
+          FROM public.tb_groups t
+          JOIN public.comic_groups cg ON cg.group_id = t.id
+          JOIN public.comics c ON c.id = cg.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)`,
+      },
+      tags: {
+        list: `SELECT t.id, t.name, t.slug, COUNT(DISTINCT ct.comic_id)::int AS comic_count
+          FROM public.tb_tags t
+          JOIN public.comic_tags ct ON ct.tag_id = t.id
+          JOIN public.comics c ON c.id = ct.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)
+          GROUP BY t.id, t.name, t.slug
+          ORDER BY t.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT t.id)::int AS total
+          FROM public.tb_tags t
+          JOIN public.comic_tags ct ON ct.tag_id = t.id
+          JOIN public.comics c ON c.id = ct.comic_id AND c.deleted_at IS NULL
+          WHERE t.deleted_at IS NULL AND ($1 = '%%' OR LOWER(t.name) LIKE $1)`,
+      },
+      language: {
+        language: true,
+        list: `SELECT l.code AS id, l.name, l.code AS slug,
+          COUNT(DISTINCT ch.comic_id)::int AS comic_count
+          FROM public.languages l
+          JOIN public.chapters ch ON ch.language_code = l.code
+            AND ch.deleted_at IS NULL
+          JOIN public.comics c ON c.id = ch.comic_id AND c.deleted_at IS NULL
+          WHERE ($1 = '%%' OR LOWER(l.name) LIKE $1 OR LOWER(l.code) LIKE $1)
+          GROUP BY l.code, l.name
+          ORDER BY l.name ASC LIMIT $2 OFFSET $3`,
+        count: `SELECT COUNT(DISTINCT l.code)::int AS total
+          FROM public.languages l
+          JOIN public.chapters ch ON ch.language_code = l.code AND ch.deleted_at IS NULL
+          JOIN public.comics c ON c.id = ch.comic_id AND c.deleted_at IS NULL
+          WHERE $1 = '%%' OR LOWER(l.name) LIKE $1 OR LOWER(l.code) LIKE $1`,
+      },
+    };
+
+    const selected = queries[normalizedType];
+    const rows = await this.prisma.$queryRawUnsafe<any[]>(
+      selected.list,
+      search,
+      safeLimit,
+      offset,
+    );
+    const countRows = await this.prisma.$queryRawUnsafe<{ total: number }[]>(
+      selected.count,
+      search,
+    );
+    const total = Number(countRows[0]?.total ?? 0);
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+
+    return {
+      type: normalizedType,
+      data: rows.map((row) => ({
+        id: String(row.id),
+        name: String(row.name),
+        slug: String(row.slug),
+        comic_count: Number(row.comic_count),
+      })),
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total_data: total,
+        total_pages: totalPages,
+        has_prev: safePage > 1,
+        has_next: safePage < totalPages,
+      },
+    };
+  }
+
   async findAll(
     query: FindComicsQueryDto,
   ): Promise<ComicPaginationResponseDto> {
@@ -747,7 +894,7 @@ export class ComicsService {
 
     try {
       await this.prisma.$transaction(
-        async (tx) => {
+        async (tx: Prisma.TransactionClient) => {
           await tx.comics.create({
             data: {
               id: comicId,
@@ -976,7 +1123,7 @@ export class ComicsService {
     );
 
     try {
-      await this.prisma.$transaction(async (tx) => {
+      await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.languages.upsert({
           where: { code: dto.language_code },
           create: {
@@ -1166,7 +1313,7 @@ export class ComicsService {
         coverPath = `/default/cover.jpg`;
       }
 
-      await this.prisma.$transaction(async (tx) => {
+      await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.comics.update({
           where: { id: comicId },
           data: {
@@ -1281,7 +1428,7 @@ export class ComicsService {
   async reorderChapters(comicId: string, dto: ReorderChaptersDto) {
     const baseTime = Date.now();
 
-    await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       for (let i = 0; i < dto.chapter_ids.length; i++) {
         const id = dto.chapter_ids[i];
         const newNumber = String(i + 1).padStart(3, '0');

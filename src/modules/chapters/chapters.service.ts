@@ -10,6 +10,7 @@ import {
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import * as sharp from 'sharp';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ChaptersService {
@@ -300,7 +301,7 @@ export class ChaptersService {
       }
 
       return await this.prisma.$transaction(
-        async (tx) => {
+        async (tx: Prisma.TransactionClient) => {
           // =========================
           // UPDATE CHAPTER
           // =========================

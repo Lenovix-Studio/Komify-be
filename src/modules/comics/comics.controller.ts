@@ -41,6 +41,21 @@ import { ReorderChaptersDto } from './dto/reorder-chapters.dto';
 export class ComicsController {
   constructor(private readonly comicsService: ComicsService) {}
 
+  @Get('metadata/:type')
+  async getMetadataList(
+    @Param('type') type: string,
+    @Query('page') page = '1',
+    @Query('limit') limit = '24',
+    @Query('q') q = '',
+  ) {
+    return this.comicsService.getMetadataList(
+      type,
+      q,
+      Number(page),
+      Number(limit),
+    );
+  }
+
   // API to rate comic
   @Post(':comicId/rate')
   async rateComic(

@@ -33,12 +33,14 @@
     "@nestjs/platform-express": "^11.1.23",
     "@nestjs/serve-static": "^5.0.5",
     "@nestjs/swagger": "^11.4.6",
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "cheerio": "^1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "multer": "^2.1.1",
-    "prisma": "^6.19.3",
+    "pg": "^8.23.1",
+    "prisma": "7.10.1",
     "puppeteer": "^25.1.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -56,6 +58,7 @@
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.1.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
     "cross-env": "^7.0.3",
     "dotenv-cli": "^8.0.0",
@@ -92,9 +95,10 @@
   },
   "trustedDependencies": [
     "@prisma/client",
+    "@prisma/engines",
     "prisma",
-    "sharp",
-    "puppeteer"
+    "puppeteer",
+    "sharp"
   ],
   "jest": {
     "moduleFileExtensions": [
@@ -112,8 +116,5 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
-  },
-  "prisma": {
-    "seed": "bun prisma/seed.ts"
   }
 }
