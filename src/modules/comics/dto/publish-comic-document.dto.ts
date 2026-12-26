@@ -28,6 +28,14 @@ export class ComicMetadataDto {
   description?: string;
 
   @ApiPropertyOptional({
+    example: 'https://example.com/manhwa/title',
+    description: 'URL sumber manhwa',
+  })
+  @IsOptional()
+  @IsString()
+  source_url?: string;
+
+  @ApiPropertyOptional({
     example: 'Eiichiro Oda',
     description: 'Daftar author (string dipisah koma atau array)',
   })
