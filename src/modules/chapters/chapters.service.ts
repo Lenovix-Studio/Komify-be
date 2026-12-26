@@ -134,6 +134,7 @@ export class ChaptersService {
         legacy_id: Number(chapter.comics.legacy_id),
       },
       title: chapter.title,
+      summary: chapter.summary,
       chapter_number: chapter.chapter_number,
       source_link: chapter.source_link,
       total_pages: chapter.total_pages,
@@ -308,6 +309,7 @@ export class ChaptersService {
           const updateChapterData: any = {
             title: document.title || null,
             source_link: document.source_link?.trim() || null,
+            summary: document.summary?.trim() || null,
             censorship_id: document.censorship_id,
             language_code: document.language_code,
           };

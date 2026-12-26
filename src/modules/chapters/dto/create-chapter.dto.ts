@@ -33,6 +33,10 @@ export class CreateChapterDto {
   @IsUrl()
   source_link?: string;
 
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
   @IsString()
   chapter_number!: string;
 

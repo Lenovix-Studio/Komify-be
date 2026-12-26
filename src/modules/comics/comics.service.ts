@@ -851,6 +851,7 @@ export class ComicsService {
       chapter_number: string;
       title: string | null;
       source_link: string | null;
+      summary: string | null;
       language_code: string;
       censorship_id: string;
       total_pages: number;
@@ -884,6 +885,7 @@ export class ComicsService {
         chapter_number: chapterNumber,
         title: chapterData.title || null,
         source_link: chapterData.source_link?.trim() || null,
+        summary: chapterData.summary?.trim() || null,
         language_code: chapterData.language.toLowerCase(),
         censorship_id: censorshipIdMap.get(chapterData.censorship_id)!,
         total_pages: chapterFiles.length,
@@ -992,6 +994,7 @@ export class ComicsService {
                 chapter_number: ch.chapter_number,
                 title: ch.title,
                 source_link: ch.source_link,
+                summary: ch.summary,
                 language_code: ch.language_code,
                 censorship_id: ch.censorship_id,
                 total_pages: ch.total_pages,
@@ -1139,6 +1142,7 @@ export class ComicsService {
             comic_id: comicId,
             title: dto.title,
             source_link: dto.source_link?.trim() || null,
+            summary: dto.summary?.trim() || null,
             chapter_number: dto.chapter_number,
             language_code: dto.language_code,
             censorship_id: dto.censorship_id,
@@ -1347,6 +1351,52 @@ export class ComicsService {
 
         for (const item of this.splitMetadata(metadata.characters)) {
           const character = await this.upsertEntity(tx.tb_characters, item);
+          const characterDetail = Array.isArray(metadata.character_details)
+            ? metadata.character_details.find(
+                (detail: any) =>
+                  String(detail.name).trim().toLowerCase() ===
+                  item.trim().toLowerCase(),
+              )
+            : null;
+
+          let photoPath = character.photo_path;
+          if (characterDetail?.photo_removed) {
+            photoPath = null;
+          }
+
+          const photoFile = files.find(
+            (file) =>
+              file.fieldname ===
+              `character_photo_${characterDetail?.index ?? item}`,
+          );
+          if (photoFile) {
+            const characterDir = path.join(
+              STATIC_DIR,
+              'characters',
+              character.id,
+            );
+            await fs.mkdir(characterDir, { recursive: true });
+            await sharp
+              .default(photoFile.buffer, {
+                animated: photoFile.mimetype === 'image/gif',
+              })
+              .resize(720, 960, { fit: 'inside', withoutEnlargement: true })
+              .webp({ quality: 88 })
+              .toFile(path.join(characterDir, 'photo.webp'));
+            photoPath = `${STATIC_PREFIX}/characters/${character.id}/photo.webp`;
+          }
+
+          await tx.tb_characters.update({
+            where: { id: character.id },
+            data: {
+              photo_path: photoPath,
+              background_story:
+                typeof characterDetail?.background_story === 'string'
+                  ? characterDetail.background_story.trim() || null
+                  : character.background_story,
+            },
+          });
+
           await tx.comic_characters.create({
             data: { comic_id: comicId, character_id: character.id },
           });
@@ -1508,6 +1558,7 @@ export class ComicsService {
         title: ch.title ?? `Chapter ${ch.chapter_number}`,
         chapter_number: String(ch.chapter_number),
         source_link: ch.source_link,
+        summary: ch.summary,
         total_pages: ch.total_pages,
         published_at: ch.published_at
           ? ch.published_at.toISOString()
@@ -1579,7 +1630,13 @@ export class ComicsService {
         comic_characters: {
           include: {
             tb_characters: {
-              select: { id: true, name: true, slug: true },
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                photo_path: true,
+                background_story: true,
+              },
             },
           },
         },
@@ -1644,6 +1701,8 @@ export class ComicsService {
         id: item.tb_characters.id,
         name: item.tb_characters.name,
         slug: item.tb_characters.slug,
+        photo_path: item.tb_characters.photo_path,
+        background_story: item.tb_characters.background_story,
       })),
       artists: comic.comic_artists.map((item) => ({
         id: item.tb_artists.id,

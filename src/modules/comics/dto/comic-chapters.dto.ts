@@ -41,6 +41,12 @@ export class ComicChapterDto {
   @ApiProperty({ example: '1' })
   chapter_number!: string;
 
+  @ApiPropertyOptional({
+    example: 'The hero discovers the secret behind the northern gate.',
+    nullable: true,
+  })
+  summary?: string | null;
+
   @ApiPropertyOptional({ example: 'https://example.com/chapter/1' })
   @IsOptional()
   @IsString()

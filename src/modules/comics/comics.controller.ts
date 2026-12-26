@@ -146,18 +146,14 @@ export class ComicsController {
 
   // API to edit an existing comic
   @Put(':comicId')
-  @UseInterceptors(FileInterceptor('cover'))
+  @UseInterceptors(AnyFilesInterceptor())
   async editComic(
     @Param('comicId') comicId: string,
-
-    @UploadedFile()
-    cover: Express.Multer.File,
-
+    @UploadedFiles()
+    files: Express.Multer.File[],
     @Body()
     body: any,
   ) {
-    const files = cover ? [cover] : [];
-
     return this.comicsService.editComic(comicId, files, body);
   }
 

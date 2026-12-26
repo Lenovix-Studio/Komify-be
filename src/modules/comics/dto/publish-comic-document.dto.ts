@@ -99,6 +99,14 @@ export class ChapterItemDto {
   @IsString()
   source_link?: string;
 
+  @ApiPropertyOptional({
+    example: 'The hero enters the academy and meets the main rivals.',
+    description: 'Ringkasan singkat chapter',
+  })
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
   @ApiProperty({ example: 'id', description: 'Kode bahasa (ISO, misal id/en)' })
   @IsString()
   @IsNotEmpty()

@@ -132,6 +132,8 @@ model tb_characters {
   id               String             @id(map: "characters_pkey") @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   name             String             @unique(map: "characters_name_key") @db.VarChar(255)
   slug             String             @unique(map: "characters_slug_key") @db.VarChar(255)
+  photo_path       String?            @db.Text
+  background_story String?            @db.Text
   created_at       DateTime           @default(now()) @db.Timestamptz(6)
   updated_at       DateTime           @default(now()) @db.Timestamptz(6)
   deleted_at       DateTime?          @db.Timestamptz(6)
@@ -231,6 +233,7 @@ model chapters {
   comic_id       String           @db.Uuid
   chapter_number String           @db.VarChar(50)
   title          String?
+  summary        String?          @db.Text
   source_link    String?          @db.Text
   language_code  String           @db.VarChar(5)
   censorship_id  String           @db.Uuid

@@ -19,6 +19,17 @@ export class SimpleRelationDto {
   slug!: string;
 }
 
+export class CharacterDto extends SimpleRelationDto {
+  @ApiPropertyOptional({ example: '/characters/alex.webp', nullable: true })
+  photo_path!: string | null;
+
+  @ApiPropertyOptional({
+    example: 'Alex is the reluctant heir...',
+    nullable: true,
+  })
+  background_story!: string | null;
+}
+
 export class ComicMetadataResponseDto {
   @ApiProperty({ example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   id!: string;
@@ -62,8 +73,8 @@ export class ComicMetadataResponseDto {
   @ApiProperty({ type: () => [SimpleRelationDto] })
   parodies!: SimpleRelationDto[];
 
-  @ApiProperty({ type: () => [SimpleRelationDto] })
-  characters!: SimpleRelationDto[];
+  @ApiProperty({ type: () => [CharacterDto] })
+  characters!: CharacterDto[];
 
   @ApiProperty({ type: () => [SimpleRelationDto] })
   artists!: SimpleRelationDto[];
