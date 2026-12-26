@@ -7,6 +7,7 @@ export class ScraperService {
     scraperCode?: string,
     debugBrowser?: boolean,
     keepBrowserOpen?: boolean,
+    noProxy = true,
   ) {
     try {
       const scraperUrl =
@@ -19,6 +20,7 @@ export class ScraperService {
           scraper_code: scraperCode,
           debug_browser: debugBrowser,
           keep_browser_open: keepBrowserOpen,
+          no_proxy: noProxy,
         }),
       });
 

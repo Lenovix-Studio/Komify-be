@@ -13,6 +13,7 @@ export class ScraperController {
       dto.scraperCode,
       dto.debugBrowser,
       dto.keepBrowserOpen,
+      dto.noProxy,
     );
     return {
       success: true,

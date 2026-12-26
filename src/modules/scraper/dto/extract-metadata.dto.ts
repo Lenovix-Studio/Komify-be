@@ -22,4 +22,8 @@ export class ExtractMetadataDto {
   @IsOptional()
   @IsBoolean()
   keepBrowserOpen?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  noProxy?: boolean;
 }
