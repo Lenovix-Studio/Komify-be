@@ -358,3 +358,16 @@ model system_logs {
   context     Json?
   created_at  DateTime @default(now()) @db.Timestamptz(6)
 }
+
+model reports {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  category    String   @db.VarChar(30)
+  description String   @db.Text
+  page_url    String   @db.Text
+  status      String   @default("OPEN") @db.VarChar(20)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([status], map: "idx_reports_status")
+  @@index([created_at], map: "idx_reports_created_at")
+}
